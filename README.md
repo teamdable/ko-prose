@@ -58,6 +58,25 @@ ln -s "$PWD/ko-prose/doc-checklist.md" ~/.claude/ko-doc-checklist.md
 echo '@ko-doc-checklist.md' >> ~/.claude/CLAUDE.md
 ```
 
+### 매 턴 문체 규칙 넣기
+
+CLAUDE.md 에서 불러온 문서는 세션 맨 앞에 한 번 들어가서, 대화가 길어지면 답을 쓸 때 영향이 약해진다. 영어 직역을 막는 판별 규칙의 요약 `turn-reminder.md` 는 UserPromptSubmit 훅으로 매 턴 사용자 메시지 옆에 넣는다. 이 훅의 stdout 은 그대로 문맥에 들어간다.
+
+`~/.claude/settings.json` 의 `hooks.UserPromptSubmit` 배열에 추가한다.
+
+```json
+{
+  "hooks": [
+    {
+      "type": "command",
+      "command": "cat \"$HOME/.claude/skills/ko-prose/turn-reminder.md\" 2>/dev/null || true"
+    }
+  ]
+}
+```
+
+매 턴 넣은 문구는 대화 기록에 쌓이고 이후 요청마다 다시 읽힌다. 그래서 `turn-reminder.md` 는 짧게 유지하고, 예시와 예외는 `SKILL.md` 에 둔다.
+
 ## 파일 구성
 
 | 파일 | 다루는 것 | 언제 읽히나 |
@@ -65,6 +84,7 @@ echo '@ko-doc-checklist.md' >> ~/.claude/CLAUDE.md
 | `SKILL.md` | 문장 안의 문체 | 한국어 산문을 쓰거나 다듬거나 번역할 때 |
 | `doc-style.md` | 문서 구성. 무엇을 먼저 보여주고 무엇을 빼고 어떤 어휘로 잇는가 | 문서, 리포트, 스펙처럼 여러 문단짜리 글을 통째로 쓸 때 |
 | `doc-checklist.md` | 출력 직전 점검 항목 | 매 세션 로드되게 걸어둘 때 |
+| `turn-reminder.md` | 영어 직역 판별 규칙 요약 (`SKILL.md` §2, §4) | UserPromptSubmit 훅으로 매 턴 |
 
 `SKILL.md` 앞의 frontmatter 는 Claude Code 의 스킬 로딩용이다. 다른 LLM 도구에서는 본문만 시스템 프롬프트나 룰 파일에 붙여 써도 동작한다.
 
